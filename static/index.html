@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ИИ-ассистент для деловой переписки</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ИИ-ассистент для генерации деловой переписки</h1>
+            <p class="subtitle">Автоматическая генерация официальных ответов от банка</p>
+        </header>
+
+        <main>
+            <form id="generateForm" class="form">
+                <div class="form-group">
+                    <label for="incomingLetter">Входящее письмо:</label>
+                    <textarea 
+                        id="incomingLetter" 
+                        name="incomingLetter" 
+                        rows="8" 
+                        placeholder="Введите текст входящего письма..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="letterType">Тип ответа:</label>
+                        <select id="letterType" name="letterType" required>
+                            <option value="">Выберите тип...</option>
+                            <option value="government">Госорган</option>
+                            <option value="partner">Партнёр</option>
+                            <option value="client">Клиент</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tone">Тон письма:</label>
+                        <select id="tone" name="tone">
+                            <option value="neutral">Нейтральный</option>
+                            <option value="formal">Формальный</option>
+                            <option value="friendly">Дружелюбный</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="urgency">Срочность:</label>
+                        <select id="urgency" name="urgency">
+                            <option value="normal">Обычная</option>
+                            <option value="urgent">Срочная</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="generateBtn" class="btn-primary">
+                    <span id="btnText">Сгенерировать ответ</span>
+                    <span id="btnLoader" class="loader" style="display: none;"></span>
+                </button>
+            </form>
+
+            <div id="resultContainer" class="result-container" style="display: none;">
+                <div class="result-header">
+                    <h2>Сгенерированный ответ:</h2>
+                    <button id="copyBtn" class="btn-secondary" title="Копировать">
+                        📋 Копировать
+                    </button>
+                </div>
+                <div id="resultText" class="result-text"></div>
+                <div id="resultMeta" class="result-meta"></div>
+            </div>
+
+            <div id="errorContainer" class="error-container" style="display: none;">
+                <div class="error-icon">⚠️</div>
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+        </main>
+
+        <footer>
+            <p>ИИ-ассистент для деловой переписки v1.0.0</p>
+        </footer>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
+
+

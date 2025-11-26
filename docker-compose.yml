@@ -1,0 +1,56 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-service
+    volumes:
+      - ollama-data:/root/.ollama
+    # Порт не пробрасываем наружу, так как приложение обращается через внутреннюю сеть Docker
+    # ports:
+    #   - "11434:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  ai-assistant:
+    build: .
+    container_name: ai-assistant
+    depends_on:
+      ollama:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      # Ollama настройки - используем имя сервиса для внутренней сети Docker
+      - OLLAMA_HOST=http://ollama:11434
+      - MODEL_NAME=${MODEL_NAME:-llama2}
+      - OLLAMA_TIMEOUT=${OLLAMA_TIMEOUT:-30}
+      
+      # Сервер настройки
+      - SERVER_HOST=${SERVER_HOST:-0.0.0.0}
+      - SERVER_PORT=${SERVER_PORT:-8000}
+      
+      # Параметры генерации
+      - TEMPERATURE=${TEMPERATURE:-0.4}
+      - MAX_TOKENS=${MAX_TOKENS:-1500}
+      - TOP_P=${TOP_P:-0.9}
+      
+      # Логирование
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  ollama-data:
