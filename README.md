@@ -80,8 +80,9 @@ LOG_LEVEL=INFO
 
 ### Файлы конфигурации
 
-- `config/settings.yaml` - базовые настройки
 - `config/prompts.yaml` - шаблоны промптов для типов писем
+
+**Примечание:** Настройки приложения задаются через переменные окружения (`.env` файл) или значения по умолчанию в коде.
 
 ## API
 
@@ -134,8 +135,7 @@ psb/
 │   ├── style.css
 │   └── script.js
 ├── config/             # Конфигурационные файлы
-│   ├── settings.yaml
-│   └── prompts.yaml
+│   └── prompts.yaml    # Шаблоны промптов для генерации писем
 ├── docker-compose.yml  # Docker Compose
 ├── Dockerfile         # Docker образ
 └── requirements.txt   # Python зависимости

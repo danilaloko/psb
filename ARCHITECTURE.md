@@ -59,7 +59,6 @@ psb/
 │   ├── style.css              # Стили интерфейса
 │   └── script.js              # JavaScript для API запросов
 ├── config/
-│   ├── settings.yaml          # Базовые настройки
 │   └── prompts.yaml           # Шаблоны промптов для типов писем
 ├── docker-compose.yml         # Docker Compose конфигурация
 ├── Dockerfile                 # Docker образ приложения
@@ -267,8 +266,7 @@ psb/
 **Источники конфигурации (в порядке приоритета):**
 1. Переменные окружения
 2. Файл `.env`
-3. Файл `config/settings.yaml`
-4. Значения по умолчанию
+3. Значения по умолчанию в коде
 
 **Параметры:**
 
@@ -445,9 +443,8 @@ docker-compose up -d
 ### 2. Инициализация приложения
 
 1. **Загрузка конфигурации:**
-   - Чтение переменных окружения
-   - Загрузка `config/settings.yaml`
-   - Валидация параметров
+   - Чтение переменных окружения и файла `.env`
+   - Валидация параметров через `pydantic_settings`
 
 2. **Инициализация компонентов:**
    - Создание `OllamaClient` с настройками
@@ -502,27 +499,7 @@ docker-compose up -d
 
 ## Конфигурационные файлы
 
-### config/settings.yaml
-
-```yaml
-ollama:
-  host: "http://host.docker.internal:11434"
-  model: "llama2"
-  timeout: 30
-
-server:
-  host: "0.0.0.0"
-  port: 8000
-
-generation:
-  temperature: 0.4
-  max_tokens: 1500
-  top_p: 0.9
-
-logging:
-  level: "INFO"
-  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-```
+**Примечание:** Настройки приложения задаются через переменные окружения (`.env` файл) или значения по умолчанию в `app/config.py`. Файл `settings.yaml` не используется.
 
 ### config/prompts.yaml
 
