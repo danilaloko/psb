@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.config import settings
-from app.ollama_client import OllamaClient
+from app.huggingface_client import HuggingFaceClient
 from app.prompt_builder import PromptBuilder
 
 # Настройка логирования
@@ -28,7 +28,7 @@ app = FastAPI(
 )
 
 # Инициализация компонентов
-ollama_client = OllamaClient()
+hf_client = HuggingFaceClient()
 prompt_builder = PromptBuilder()
 
 # Монтирование статических файлов
@@ -68,7 +68,7 @@ class HealthResponse(BaseModel):
     """Ответ health check."""
 
     status: str = Field(..., description="Статус сервиса")
-    ollama_available: bool = Field(..., description="Доступность Ollama")
+    hf_model_ready: bool = Field(..., description="Готовность модели Hugging Face")
 
 
 @app.on_event("startup")
@@ -76,12 +76,12 @@ async def startup_event():
     """Инициализация при старте приложения."""
     logger.info("Запуск приложения...")
     
-    # Проверка доступности Ollama
-    if ollama_client.check_availability():
+    # Проверка доступности модели Hugging Face
+    if hf_client.check_availability():
         logger.info("Приложение готово к работе")
     else:
         logger.warning(
-            "Ollama недоступен или модель не найдена. "
+            "Модель Hugging Face недоступна или не загружена. "
             "Приложение запущено, но генерация может не работать."
         )
 
@@ -103,12 +103,12 @@ async def health():
     """
     Health check endpoint.
 
-    Проверяет работоспособность сервиса и доступность Ollama.
+    Проверяет работоспособность сервиса и готовность модели Hugging Face.
     """
-    ollama_available = ollama_client.check_availability()
+    hf_model_ready = hf_client.check_availability()
     return HealthResponse(
-        status="ok" if ollama_available else "degraded",
-        ollama_available=ollama_available
+        status="ok" if hf_model_ready else "degraded",
+        hf_model_ready=hf_model_ready
     )
 
 
@@ -139,8 +139,8 @@ async def generate(request: GenerateRequest):
             urgency=request.urgency
         )
 
-        # Генерация ответа через Ollama
-        generated_text = ollama_client.generate(
+        # Генерация ответа через Hugging Face
+        generated_text = hf_client.generate(
             prompt=prompt,
             temperature=settings.temperature,
             max_tokens=settings.max_tokens,

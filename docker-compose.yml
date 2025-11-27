@@ -1,35 +1,14 @@
 services:
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ollama-service
-    volumes:
-      - ollama-data:/root/.ollama
-    # Порт не пробрасываем наружу, так как приложение обращается через внутреннюю сеть Docker
-    # ports:
-    #   - "11434:11434"
-    environment:
-      - OLLAMA_HOST=0.0.0.0
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "ollama list || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-
   ai-assistant:
     build: .
     container_name: ai-assistant
-    depends_on:
-      ollama:
-        condition: service_healthy
     ports:
       - "8000:8000"
     environment:
-      # Ollama настройки - используем имя сервиса для внутренней сети Docker
-      - OLLAMA_HOST=http://ollama:11434
-      - MODEL_NAME=${MODEL_NAME:-llama2}
-      - OLLAMA_TIMEOUT=${OLLAMA_TIMEOUT:-180}
+      # Hugging Face настройки
+      - HF_MODEL_NAME=${HF_MODEL_NAME:-mistralai/Mistral-7B-Instruct-v0.1}
+      - HF_DEVICE=${HF_DEVICE:-auto}
+      - HF_MODEL_TIMEOUT=${HF_MODEL_TIMEOUT:-300}
       
       # Сервер настройки
       - SERVER_HOST=${SERVER_HOST:-0.0.0.0}
@@ -44,13 +23,22 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
     volumes:
       - ./config:/app/config:ro
+      # Volume для кэша моделей Hugging Face (опционально)
+      - hf-cache:/root/.cache/huggingface
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 30s
+      start_period: 60s
     restart: unless-stopped
+    # Увеличиваем лимиты памяти для больших моделей
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+        reservations:
+          memory: 8G
 
 volumes:
-  ollama-data:
+  hf-cache:

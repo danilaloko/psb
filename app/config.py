@@ -10,18 +10,19 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Настройки приложения."""
 
-    # Ollama настройки
-    ollama_host: str = Field(
-        default="http://ollama:11434",
-        description="Адрес Ollama сервиса"
+    # Hugging Face настройки
+    hf_model_name: str = Field(
+        default="mistralai/Mistral-7B-Instruct-v0.1",
+        description="Название модели из Hugging Face Hub"
     )
-    model_name: str = Field(
-        default="llama2",
-        description="Название модели в Ollama"
+    hf_device: str = Field(
+        default="auto",
+        description="Устройство для запуска модели (cpu/cuda/auto)"
     )
-    ollama_timeout: int = Field(
-        default=30,
-        description="Таймаут запросов к Ollama в секундах"
+    hf_cache_dir: Optional[Path] = None
+    hf_model_timeout: int = Field(
+        default=300,
+        description="Таймаут загрузки модели в секундах"
     )
 
     # Сервер настройки

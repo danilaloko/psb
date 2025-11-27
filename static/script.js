@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         } catch (error) {
             console.error('Ошибка:', error);
-            showError(error.message || 'Произошла ошибка при генерации ответа. Проверьте подключение к Ollama.');
+            showError(error.message || 'Произошла ошибка при генерации ответа. Проверьте доступность модели Hugging Face.');
         } finally {
             setLoading(false);
         }
